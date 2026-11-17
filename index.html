@@ -409,6 +409,20 @@
     <span class="arrow">›</span>
   </a>
 
+  <a class="card" href="site-daily-report.html"
+     style="--tint:var(--win); --tint-soft:var(--win-soft)">
+    <span class="ring" id="ringDpr"><span class="face">🏗️</span></span>
+    <span class="body">
+      <span class="row1">
+        <span class="name">Site Daily Report</span>
+        <span class="pill">WhatsApp</span>
+      </span>
+      <span class="desc">Installation progress, manpower, safety and tomorrow's plan, formatted for the site group.</span>
+      <span class="stat" id="statDpr">✨ no report yet today</span>
+    </span>
+    <span class="arrow">›</span>
+  </a>
+
   <a class="card" href="site-survey.html"
      style="--tint:var(--coral); --tint-soft:var(--coral-soft)">
     <span class="ring" id="ringSurvey"><span class="face">🔆</span></span>
@@ -570,6 +584,31 @@
 
     // Site survey keeps no saved state — it's a fresh form each visit.
     $('ringSurvey').style.setProperty('--p', 0);
+
+    // Site Daily Report — today's report(s), keyed "dpr:YYYY-MM-DD|SITE" in Malaysia time
+    const dprToday = `dpr:${o.year}-${o.month}-${o.day}|`;
+    const dprReports = [];
+    try{
+      for(let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if(k && k.indexOf(dprToday) === 0){ const r = read(k); if(r) dprReports.push(r); }
+      }
+    }catch(e){}
+    if(!dprReports.length){
+      $('ringDpr').style.setProperty('--p', 0);
+      $('statDpr').textContent = '✨ no report yet today';
+    } else {
+      const r = dprReports[0];
+      const items = (r.progress || []).filter(p => p.name);
+      const pct = items.length ? Math.round(items.reduce((n,p) => {
+        const v = p.mode === 'qty' ? ((+p.total) ? (+p.val||0)/(+p.total)*100 : 0) : (+p.val||0);
+        return n + Math.max(0, Math.min(100, v));
+      }, 0) / items.length) : 0;
+      $('ringDpr').style.setProperty('--p', pct);
+      $('statDpr').textContent = dprReports.length > 1
+        ? `🏗️ ${dprReports.length} site reports today`
+        : `🏗️ ${r.site || 'Site'} · ${pct}% overall`;
+    }
 
     // Task report — today's tasks (device date, matches the task page)
     const rep = read('report:'+local());

@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Site Daily Report — Avera Energy</title>
+<meta name="theme-color" content="#103F5F">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon192.png">
+<link rel="icon" href="icon192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Avera Energy brand palette (same as Task Report) */
+    --signal:#F7941D; --solar:#F05323; --cinnabar:#EF4136; --navy:#103F5F;
+    --mist:#ABCED1; --champagne:#E7D3B0;
+    --bg-a:#FFFFFF; --bg-b:#F6F8F9; --bg-c:#F4F5F7;
+    --surface:#FFFFFF; --surface-2:#F4F5F7;
+    --ink:#1A1A1A; --ink-soft:#8A8A8A; --line:#D9D9D9;
+    --accent:var(--solar); --accent-dark:var(--cinnabar);
+    --grad-start:var(--signal); --grad-end:var(--solar);
+    --ok:#3F9C6D; --ok-soft:#E3F3EA; --bad:var(--cinnabar);
+    --wa-wallpaper:#E5DDD3; --wa-bubble:#DCF8C6; --wa-tick:#4FA8DC;
+    --font-display:'Montserrat', sans-serif;
+    --font-body:'Calibri','Carlito',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  body{
+    background:linear-gradient(135deg,var(--bg-a) 0%,var(--bg-b) 50%,var(--bg-c) 100%);
+    background-attachment:fixed;
+    color:var(--ink); font-family:var(--font-body);
+    min-height:100vh; min-height:100dvh;
+    padding:calc(20px + env(safe-area-inset-top)) 14px calc(90px + env(safe-area-inset-bottom));
+  }
+  .app{max-width:1100px;margin:0 auto;}
+
+  /* Header */
+  .brandbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;}
+  .brandbar img{width:26px;height:26px;border-radius:6px;}
+  .brandbar span{font-family:var(--font-display);font-weight:800;font-size:13px;letter-spacing:.08em;color:var(--navy);text-transform:uppercase;}
+  .toolnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+  .toolnav a{
+    font-family:var(--font-display);font-weight:700;font-size:13.5px;color:var(--ink-soft);
+    text-decoration:none;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;transition:border-color .15s ease,color .15s ease;
+  }
+  .toolnav a:hover{border-color:var(--accent);color:var(--accent-dark);}
+  .toolnav a.current{color:var(--accent-dark);border-color:var(--accent);background:var(--surface-2);}
+  .eyebrow{font-family:var(--font-display);font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--accent-dark);text-transform:uppercase;}
+  h1{font-family:var(--font-display);font-size:clamp(22px,5.9vw,28px);font-weight:700;margin:4px 0 0;letter-spacing:-.01em;}
+  .sub{font-size:14.5px;color:var(--ink-soft);margin-top:5px;font-weight:600;}
+  .accent-rule{display:flex;align-items:center;margin:8px 0 18px;}
+  .accent-rule .seg1{width:34px;height:3px;background:var(--solar);border-radius:2px;}
+  .accent-rule .seg2{width:90px;height:1px;background:var(--line);margin-left:6px;}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;}
+  @media (min-width:900px){ .grid{grid-template-columns:1.15fr .85fr;align-items:start;} }
+
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    padding:18px;box-shadow:0 6px 20px rgba(16,63,95,.10);margin-bottom:14px;
+  }
+  .card h2{
+    font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--navy);
+    margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .card h2 .h2-note{font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--ink-soft);}
+  .hint{font-size:13px;font-weight:600;color:var(--ink-soft);line-height:1.5;margin:8px 0 0;}
+
+  /* Fields */
+  label.f{display:block;font-family:var(--font-display);font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:4px;}
+  input[type=text],input[type=number],textarea,select{
+    width:100%;max-width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:12px;
+    background:var(--surface-2);font-family:var(--font-body);font-weight:600;font-size:16px;color:var(--ink);
+  }
+  textarea{resize:vertical;min-height:96px;line-height:1.5;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .fields .full{grid-column:1 / -1;}
+  @media (max-width:520px){ .fields{grid-template-columns:1fr;} }
+
+  /* iOS-safe date field (same approach as Task Report) */
+  .date-wrap{position:relative;}
+  .date-native{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:none;opacity:0;z-index:2;cursor:pointer;-webkit-appearance:none;appearance:none;font-size:16px;}
+  .date-display{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;
+    border:2px solid var(--line);border-radius:12px;background:var(--surface-2);font-weight:600;font-size:16px;
+  }
+  .date-native:focus + .date-display{border-color:var(--accent);}
+
+  /* Generic rows */
+  .rows{display:flex;flex-direction:column;gap:8px;}
+  .row{display:flex;gap:8px;align-items:center;}
+  .row > .grow{flex:1;min-width:0;}
+  .icon-btn{
+    flex:none;background:none;border:none;color:var(--ink-soft);cursor:pointer;
+    font-size:15px;padding:6px 8px;border-radius:8px;min-width:34px;min-height:34px;
+  }
+  .icon-btn:hover{color:var(--accent-dark);background:var(--surface-2);}
+  .icon-btn.del:hover{color:var(--bad);}
+  .add-link{
+    margin-top:10px;background:none;border:2px dashed var(--line);border-radius:12px;width:100%;
+    padding:9px;font-family:var(--font-display);font-weight:700;font-size:13.5px;color:var(--ink-soft);cursor:pointer;
+  }
+  .add-link:hover{border-color:var(--accent);color:var(--accent-dark);}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .chip{
+    background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;
+    font-family:var(--font-body);font-weight:700;font-size:13.5px;color:var(--ink);cursor:pointer;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--accent-dark);}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff;}
+
+  select.emoji{width:66px;flex:none;padding:9px 6px;text-align:center;font-size:18px;}
+
+  /* Progress items */
+  .prog{border:1px solid var(--line);border-radius:14px;padding:10px 10px 8px;background:var(--surface);}
+  .prog-top{display:flex;gap:6px;align-items:center;}
+  .prog-top input.name{border:none;background:transparent;padding:6px 4px;font-size:16px;font-weight:700;}
+  .prog-top input.name:focus{background:var(--surface-2);}
+  .prog-mid{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap;}
+  .seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;flex:none;}
+  .seg button{
+    border:none;background:var(--surface-2);padding:6px 11px;font-family:var(--font-display);
+    font-weight:700;font-size:12.5px;color:var(--ink-soft);cursor:pointer;min-height:34px;
+  }
+  .seg button.on{background:var(--navy);color:#fff;}
+  .num{width:84px !important;text-align:right;padding:8px 10px !important;}
+  .unit{width:70px !important;padding:8px 10px !important;}
+  .slash{font-weight:800;color:var(--ink-soft);}
+  .done-btn{
+    flex:none;border:2px solid var(--line);background:none;border-radius:999px;padding:6px 12px;
+    font-family:var(--font-display);font-weight:700;font-size:12.5px;color:var(--ok);cursor:pointer;min-height:34px;
+  }
+  .done-btn:hover{border-color:var(--ok);}
+  .bar{height:6px;border-radius:999px;background:var(--surface-2);margin-top:9px;overflow:hidden;}
+  .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--grad-start),var(--grad-end));transition:width .25s ease;}
+  .bar.full i{background:var(--ok);}
+  .prog-meta{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-top:5px;}
+  .delta{color:var(--ok);}
+
+  .overall{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
+  .overall .bar{flex:1;height:10px;margin:0;}
+  .overall b{font-family:var(--font-display);font-size:18px;color:var(--navy);min-width:52px;text-align:right;}
+
+  /* Manpower */
+  .crew-total{
+    display:flex;justify-content:space-between;align-items:center;background:var(--surface-2);
+    border-radius:12px;padding:10px 12px;margin-bottom:10px;font-weight:700;
+  }
+  .crew-total b{font-family:var(--font-display);font-size:18px;color:var(--navy);}
+  .crew-total .override{width:90px;text-align:right;padding:6px 8px;font-size:15px;}
+
+  /* Safety */
+  .safe-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .safe-row .grow{flex:1 1 180px;}
+  .safe-row .seg button{font-size:14px;padding:6px 10px;}
+  .safe-row .seg button.on.ok{background:var(--ok);}
+  .safe-row .seg button.on.no{background:var(--bad);}
+
+  /* Preview */
+  @media (min-width:900px){ .preview-wrap{position:sticky;top:16px;} }
+  .phone{background:var(--wa-wallpaper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 6px 20px rgba(16,63,95,.10);}
+  .phone-bar{background:var(--navy);color:#fff;font-family:var(--font-display);font-size:14.5px;font-weight:700;padding:12px 16px;display:flex;align-items:center;gap:8px;}
+  .phone-bar .dot{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.85;}
+  .chat-bg{padding:16px 12px;}
+  .bubble{
+    background:var(--wa-bubble);border-radius:14px;padding:10px 12px 6px;max-width:96%;margin-left:auto;
+    font-family:var(--font-body);font-weight:400;font-size:14.5px;line-height:1.55;white-space:pre-wrap;
+    overflow-wrap:anywhere;box-shadow:0 2px 4px rgba(0,0,0,.08);color:#24401f;
+  }
+  .bubble .meta{display:flex;justify-content:flex-end;gap:4px;margin-top:2px;font-size:11.5px;color:#6b7d6f;}
+  .bubble .meta .ticks{color:var(--wa-tick);}
+  .preview-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{
+    background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:999px;
+    padding:12px 18px;font-family:var(--font-display);font-weight:700;font-size:15px;cursor:pointer;flex:1;min-height:46px;
+    transition:transform .1s ease,opacity .15s ease;
+  }
+  .btn:hover{opacity:.9;} .btn:active{transform:scale(.97);}
+  .btn.ghost{background:none;border:2px solid var(--line);color:var(--ink-soft);}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent-dark);}
+  .btn.wa{background:#25D366;}
+
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;}
+  .toolbar .btn{flex:1 1 140px;font-size:13.5px;padding:9px 12px;min-height:40px;}
+  .banner{
+    background:var(--ok-soft);color:#1f5c3d;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin-bottom:14px;display:none;
+  }
+  .banner.show{display:block;}
+
+  .history{margin-top:4px;}
+  .hist-row{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:14px;font-weight:700;}
+  .hist-row:last-child{border-bottom:none;}
+  .hist-row button{background:none;border:none;color:var(--accent-dark);cursor:pointer;font-family:var(--font-body);font-weight:700;font-size:14px;text-align:left;padding:4px 0;}
+  .hist-row .icon-btn{color:var(--ink-soft);}
+  .empty{font-size:14px;color:var(--ink-soft);font-weight:600;}
+
+  /* Import dialog */
+  .modal{position:fixed;inset:0;background:rgba(16,63,95,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:14px;}
+  .modal.show{display:flex;}
+  @media (min-width:640px){ .modal{align-items:center;} }
+  .modal .card{width:100%;max-width:560px;margin:0;}
+  .modal textarea{min-height:260px;font-size:14px;}
+
+  /* Sticky copy bar on phones */
+  .mobile-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:8px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+  }
+  @media (min-width:900px){ .mobile-bar{display:none;} body{padding-bottom:calc(40px + env(safe-area-inset-bottom));} }
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    background:var(--navy);color:#fff;font-family:var(--font-display);font-weight:700;font-size:14px;
+    padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:60;
+  }
+  .toast.show{opacity:1;}
+
+  @media (max-width:480px){
+    body{padding-left:10px;padding-right:10px;}
+    .card{padding:14px;border-radius:16px;}
+  }
+  @media (max-width:640px){
+    .toolnav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .toolnav::-webkit-scrollbar{display:none;}
+    .toolnav a{flex:none;}
+  }
+  @media (pointer:coarse){ .toolnav a{min-height:40px;display:inline-flex;align-items:center;} }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brandbar"><img src="icon192.png" alt=""><span>Avera Energy</span></div>
+  <nav class="toolnav">
+    <a href="index.html">All tools</a>
+    <a href="task-checklist.html">Task Report</a>
+    <a href="site-daily-report.html" class="current" aria-current="page">Site Daily Report</a>
+    <a href="site-survey.html">Site Survey</a>
+    <a href="solar-atap-toolkit.html">Solar ATAP Toolkit</a>
+    <a href="avera_solar_calc_suite.html">Solar PV Calc Suite</a>
+    <a href="avera-project-tools.html">Project Tools</a>
+  </nav>
+  <span class="eyebrow">Site Daily Report</span>
+  <h1>Installation progress → WhatsApp</h1>
+  <p class="sub">Fill in today's numbers and copy the report into the site group. Each new day starts from yesterday's figures.</p>
+  <div class="accent-rule"><div class="seg1"></div><div class="seg2"></div></div>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="grid">
+    <div>
+      <!-- Header -->
+      <div class="card">
+        <h2>Report details</h2>
+        <div class="fields">
+          <div>
+            <label class="f">Date</label>
+            <div class="date-wrap">
+              <input type="date" id="date" class="date-native">
+              <div class="date-display" id="dateDisplay" aria-hidden="true"><span></span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><line x1="16" y1="3" x2="16" y2="7"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+            </div>
+          </div>
+          <div>
+            <label class="f" for="site">Site</label>
+            <input type="text" id="site" list="siteList" placeholder="e.g. SMJK JIT SIN II" autocomplete="off">
+            <datalist id="siteList"></datalist>
+          </div>
+          <div>
+            <label class="f" for="pm">Project Manager</label>
+            <input type="text" id="pm" placeholder="Leave blank to hide">
+          </div>
+          <div>
+            <label class="f" for="pe">Project Engineer</label>
+            <input type="text" id="pe" placeholder="Leave blank to hide">
+          </div>
+          <div class="full">
+            <label class="f" for="title">Report title</label>
+            <div class="row">
+              <select class="emoji" id="titleIcon" aria-label="Title icon"></select>
+              <input type="text" id="title" class="grow">
+            </div>
+            <div class="chips" id="titleChips"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weather -->
+      <div class="card">
+        <h2>Weather report <span class="h2-note">blank = hidden</span></h2>
+        <div class="rows" id="weatherRows"></div>
+        <button class="add-link" id="addWeather">+ Add weather period</button>
+      </div>
+
+      <!-- Notes (skylift etc.) -->
+      <div class="card">
+        <h2>Site notes <span class="h2-note">skylift, breakdowns, delays</span></h2>
+        <div class="rows" id="noteRows"></div>
+        <div class="chips" id="noteChips"></div>
+      </div>
+
+      <!-- Progress -->
+      <div class="card">
+        <h2>Progress <span class="h2-note" id="prevNote"></span></h2>
+        <div class="overall"><div class="bar" id="overallBar"><i></i></div><b id="overallPct">0%</b></div>
+        <button class="add-link" id="pullPrev" style="margin:0 0 12px;display:none"></button>
+        <div class="rows" id="progRows"></div>
+        <button class="add-link" id="addProg">+ Add progress item</button>
+        <p class="hint">Optional items, tap to add:</p>
+        <div class="chips" id="progChips"></div>
+      </div>
+
+      <!-- Manpower -->
+      <div class="card">
+        <h2>Manpower</h2>
+        <div class="crew-total">
+          <span>Crew on site</span>
+          <span><b id="crewSum">0</b> people</span>
+        </div>
+        <div class="rows" id="manRows"></div>
+        <button class="add-link" id="addMan">+ Add role</button>
+        <p class="hint">Crew total is the sum of the roles. Roles left at 0 are left out of the message.</p>
+      </div>
+
+      <!-- Safety -->
+      <div class="card">
+        <h2>Safety</h2>
+        <div class="rows" id="safeRows"></div>
+        <button class="add-link" id="addSafe">+ Add safety item</button>
+      </div>
+
+      <!-- Plan -->
+      <div class="card">
+        <h2>Plan for tomorrow
+          <label class="h2-note" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="planBullets"> bullets</label>
+        </h2>
+        <textarea id="plan" placeholder="One item per line"></textarea>
+        <p class="hint">Tap to add an unfinished item:</p>
+        <div class="chips" id="planChips"></div>
+        <div class="fields" style="margin-top:12px">
+          <div class="full">
+            <label class="f" for="signoff">Sign off</label>
+            <input type="text" id="signoff" placeholder="Leave blank to hide">
+            <div class="chips" id="signChips"></div>
+          </div>
+          <div class="full">
+            <label class="f" for="signName">Name under sign off</label>
+            <select id="signName">
+              <option value="">None</option>
+              <option value="pe">Project Engineer</option>
+              <option value="pm">Project Manager</option>
+              <option value="pe_role">Project Engineer, with role</option>
+              <option value="pm_role">Project Manager, with role</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved -->
+      <div class="card">
+        <h2>Saved reports</h2>
+        <div class="toolbar" style="margin-bottom:10px">
+          <button class="btn ghost" id="importBtn">Paste a past report</button>
+          <button class="btn ghost" id="resetBtn">Reset this report</button>
+        </div>
+        <div class="history" id="history"></div>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="preview-wrap">
+      <div class="phone">
+        <div class="phone-bar"><span class="dot"></span> WhatsApp preview</div>
+        <div class="chat-bg"><div class="bubble" id="bubble"></div></div>
+      </div>
+      <div class="preview-actions">
+        <button class="btn" id="copyBtn">Copy report</button>
+        <button class="btn wa" id="waBtn">Open in WhatsApp</button>
+      </div>
+      <p class="hint">Bold headings use WhatsApp's *asterisks*, so they show bold once pasted.</p>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-bar">
+  <button class="btn" id="copyBtn2">Copy report</button>
+  <button class="btn wa" id="waBtn2" style="flex:0 0 auto">WhatsApp</button>
+</div>
+
+<div class="modal" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+  <div class="card">
+    <h2 id="importTitle">Paste a past report</h2>
+    <p class="hint" style="margin:0 0 10px">Copy a daily report message from WhatsApp and paste it here. Date, site, people, progress, manpower, safety and plan are read into the form.</p>
+    <textarea id="importText" placeholder="☀️ SOLAR PV INSTALLATION — DAILY REPORT&#10;📅 Date: 16/11/2026&#10;📍 Site: ..."></textarea>
+    <div class="toolbar" style="margin-top:12px">
+      <button class="btn ghost" id="importCancel">Cancel</button>
+      <button class="btn" id="importGo">Fill the form</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<!-- ============ Core: message builder + parser (pure functions) ============ -->
+<script id="core">
+const DPR = (function(){
+  const BULLET = '• ';
+  const WEATHER_ICONS = ['☀️','🌤️','⛅','☁️','🌦️','🌧️','⛈️','🌩️','💨'];
+
+  function fmtDate(iso){
+    if(!iso) return '';
+    const [y,m,d] = iso.split('-');
+    return `${d}/${m}/${y}`;
+  }
+  function numStr(v){
+    if(v === '' || v === null || v === undefined || isNaN(+v)) return '';
+    return String(+v);
+  }
+  function progValue(p){
+    if(p.mode === 'qty'){
+      const v = numStr(p.val), t = numStr(p.total);
+      if(v === '' && t === '') return '';
+      return `${v || 0}/${t || 0}${p.unit ? ' ' + p.unit.trim() : ''}`;
+    }
+    const v = numStr(p.val);
+    return v === '' ? '' : `${v}%`;
+  }
+  function progPct(p){
+    if(p.mode === 'qty'){
+      const t = +p.total; if(!t) return 0;
+      return Math.max(0, Math.min(100, (+p.val || 0) / t * 100));
+    }
+    return Math.max(0, Math.min(100, +p.val || 0));
+  }
+  function crewTotal(s){
+    return (s.manpower || []).reduce((n, r) => n + (+r.n || 0), 0);
+  }
+
+  function buildText(s){
+    const L = [];
+    const title = (s.title || 'SOLAR PV INSTALLATION — DAILY REPORT').trim();
+    const icon = s.titleIcon === undefined ? '☀️' : s.titleIcon;
+    L.push(`${icon ? icon + ' ' : ''}*${title}*`);
+    L.push(`📅 Date: ${fmtDate(s.date)}`);
+    if(s.site && s.site.trim()) L.push(`📍 Site: ${s.site.trim()}`);
+    if(s.pm && s.pm.trim()) L.push(`👷‍♂️ Project Manager: ${s.pm.trim()}`);
+    if(s.pe && s.pe.trim()) L.push(`👷 Project Engineer: ${s.pe.trim()}`);
+
+    const weather = (s.weather || []).filter(w => w.text && w.text.trim());
+    if(weather.length){
+      L.push('', '*Weather Report*');
+      weather.forEach(w => L.push(`${w.icon ? w.icon + ' ' : ''}${w.text.trim()}`));
+    }
+
+    (s.notes || []).filter(n => n.title && n.title.trim() && n.text && n.text.trim()).forEach(n => {
+      L.push('', `*${n.title.trim()}*`);
+      n.text.trim().split('\n').forEach(t => { if(t.trim()) L.push(t.trim()); });
+    });
+
+    const prog = (s.progress || []).filter(p => p.name && p.name.trim() && progValue(p) !== '');
+    if(prog.length){
+      L.push('', '*Progress*');
+      prog.forEach(p => L.push(`${BULLET}${p.name.trim()}: ${progValue(p)}`));
+    }
+
+    const roles = (s.manpower || []).filter(r => r.role && r.role.trim() && (+r.n || 0) > 0);
+    if(roles.length){
+      L.push('', '*Manpower*');
+      L.push(`Crew on site: ${crewTotal(s)} people`);
+      roles.forEach(r => L.push(`${r.role.trim()}: ${+r.n}`));
+    }
+
+    const safety = (s.safety || []).filter(x => x.name && x.name.trim() && x.val && x.val.trim());
+    if(safety.length){
+      L.push('', '*Safety*');
+      safety.forEach(x => L.push(`${BULLET}${x.name.trim()}: ${x.val.trim()}`));
+    }
+
+    const plan = (s.plan || '').split('\n').map(t => t.trim()).filter(Boolean);
+    if(plan.length){
+      L.push('', '*Plan for tomorrow*');
+      plan.forEach(t => L.push(`${s.planBullets ? BULLET : ''}${t}`));
+    }
+
+    const sign = [];
+    if(s.signoff && s.signoff.trim()) sign.push(s.signoff.trim());
+    const who = (s.signName || '').startsWith('pm') ? s.pm : (s.signName || '').startsWith('pe') ? s.pe : '';
+    if(who && who.trim()){
+      sign.push(who.trim());
+      if(s.signName.endsWith('_role')) sign.push(s.signName.startsWith('pm') ? 'Project Manager' : 'Project Engineer');
+    }
+    if(sign.length) L.push('', ...sign);
+    return L.join('\n');
+  }
+
+  /* ---------- Parse a pasted WhatsApp report back into state ---------- */
+  const EMOJI_LEAD = /^((?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|‍|️)+)\s*/u;
+  function clean(line){
+    return line.replace(/\*/g, '').replace(/^[•・·▪◦‣\-–]\s*/, '').trim();
+  }
+  function stripEmoji(t){ return t.replace(EMOJI_LEAD, '').trim(); }
+  function kv(t){
+    const i = t.indexOf(':');
+    if(i < 0) return null;
+    return [t.slice(0, i).trim(), t.slice(i + 1).trim()];
+  }
+  const HEADINGS = {
+    'weather report':'weather', 'weather':'weather',
+    'progress':'progress', 'manpower':'manpower', 'safety':'safety',
+    'plan for tomorrow':'plan', 'tomorrow plan':'plan', 'plan':'plan'
+  };
+
+  function parseReport(text){
+    const raw = text.replace(/\r/g, '').split('\n');
+    // drop WhatsApp copy prefixes like "[16/11, 07:23] Faruq Harris: "
+    const lines = raw.map(l => l.replace(/^\[[^\]]*\]\s*[^:]{1,40}:\s*/, ''));
+    const lastIdx = (() => { for(let i = lines.length - 1; i >= 0; i--) if(clean(lines[i])) return i; return -1; })();
+
+    const s = { weather:[], notes:[], progress:[], manpower:[], safety:[], plan:'', planBullets:false };
+    const planLines = [];
+    let section = 'header', prevBlank = true, crewStated = null;
+
+    lines.forEach((rawLine, idx) => {
+      const c = clean(rawLine);
+      if(!c){ prevBlank = true; if(section !== 'header') section = null; return; }
+      const bare = stripEmoji(c);
+      const head = bare.toLowerCase().replace(/[:\s]+$/, '');
+
+      if(idx === 0 || (section === 'header' && /daily report/i.test(bare))){
+        if(/report/i.test(bare)){
+          const m = c.match(EMOJI_LEAD);
+          s.titleIcon = m ? m[1] : '';
+          s.title = bare; prevBlank = false; return;
+        }
+      }
+      if(HEADINGS[head]){ section = HEADINGS[head]; prevBlank = false; return; }
+
+      const pair = kv(bare);
+      if(section === 'header' || section === null){
+        if(pair){
+          const k = pair[0].toLowerCase();
+          if(k === 'date'){
+            const m = pair[1].match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+            if(m) s.date = `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+            prevBlank = false; return;
+          }
+          if(k === 'site'){ s.site = pair[1]; prevBlank = false; return; }
+          if(k === 'project manager'){ s.pm = pair[1]; prevBlank = false; return; }
+          if(k === 'project engineer'){ s.pe = pair[1]; prevBlank = false; return; }
+        }
+        if(idx === lastIdx && section === null){ s.signoff = c; return; }
+        if(!pair && prevBlank){
+          s.notes.push({ title: bare, text: '' });
+          section = 'note'; prevBlank = false; return;
+        }
+      }
+
+      if(section === 'weather'){
+        const m = c.match(EMOJI_LEAD);
+        const icon = m ? m[1] : '';
+        const rest = m ? c.slice(m[0].length).trim() : c;
+        if(icon && WEATHER_ICONS.includes(icon)) s.weather.push({ icon, text: rest });
+        else s.weather.push({ icon: '', text: c });
+      } else if(section === 'note'){
+        const n = s.notes[s.notes.length - 1];
+        n.text = n.text ? n.text + '\n' + c : c;
+      } else if(section === 'progress' && pair){
+        const v = pair[1];
+        let m;
+        if((m = v.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)\s*(.*)$/))){
+          s.progress.push({ name: pair[0], mode: 'qty', val: +m[1], total: +m[2], unit: m[3].trim() });
+        } else if((m = v.match(/^(\d+(?:\.\d+)?)\s*%?$/))){
+          s.progress.push({ name: pair[0], mode: 'pct', val: +m[1], total: '', unit: '' });
+        } else {
+          s.progress.push({ name: pair[0], mode: 'pct', val: '', total: '', unit: '' });
+        }
+      } else if(section === 'manpower' && pair){
+        const n = parseInt(pair[1], 10);
+        if(/crew/i.test(pair[0])) crewStated = isNaN(n) ? null : n;
+        else s.manpower.push({ role: pair[0], n: isNaN(n) ? 0 : n });
+      } else if(section === 'safety' && pair){
+        s.safety.push({ name: pair[0], val: pair[1] });
+      } else if(section === 'plan'){
+        if(idx === lastIdx && /^(thanks|thank you|tq|terima kasih)/i.test(c)){ s.signoff = c; return; }
+        if(/^[•・·▪◦‣\-–]/.test(rawLine.replace(/\*/g,'').trim())) s.planBullets = true;
+        planLines.push(c);
+      }
+      prevBlank = false;
+    });
+
+    s.plan = planLines.join('\n');
+    s.crewStated = crewStated;
+    return s;
+  }
+
+  const TITLE_ICONS = ['☀️','🔆','⚡','🏗️','🔧','🛠️','🔌','📋','📊','✅'];
+  return { buildText, parseReport, progPct, progValue, crewTotal, fmtDate, WEATHER_ICONS, TITLE_ICONS };
+})();
+if(typeof module !== 'undefined') module.exports = DPR;
+</script>
+
+<!-- ============ UI ============ -->
+<script>
+(function(){
+  const $ = (id) => document.getElementById(id);
+  const PREFIX = 'dpr:';
+
+  const DEFAULTS = {
+    title: 'SOLAR PV INSTALLATION — DAILY REPORT',
+    weather: [{ icon: '🌧️', text: '' }],
+    notes: [{ title: 'Skylift Working Time', text: '' }],
+    progress: [
+      { name: 'Safety Lifeline Installation', mode: 'pct', val: 0 },
+      { name: 'Mounting Structure', mode: 'pct', val: 0 },
+      { name: 'Optimizer', mode: 'qty', val: 0, total: 0, unit: 'pcs' },
+      { name: 'DC Cable Tray', mode: 'pct', val: 0 },
+      { name: 'DC Cabling', mode: 'pct', val: 0 },
+      { name: 'Modules installed', mode: 'qty', val: 0, total: 0, unit: 'pcs' },
+      { name: 'Inverters installed', mode: 'qty', val: 0, total: 0, unit: 'pcs' },
+      { name: 'AC Cable Tray', mode: 'pct', val: 0 },
+      { name: 'AC Cabling', mode: 'pct', val: 0 },
+      { name: 'PV MSB', mode: 'pct', val: 0 },
+      { name: 'SARE', mode: 'pct', val: 0 }
+    ],
+    manpower: [
+      { role: 'Project Manager', n: 1 },
+      { role: 'Project Engineer', n: 1 },
+      { role: 'Technician', n: 0 },
+      { role: 'General Worker', n: 0 }
+    ],
+    safety: [
+      { name: 'Toolbox talk', val: '✅' },
+      { name: 'PPE and safety checks', val: '✅' },
+      { name: 'Inspections/tests', val: 'N/A' },
+      { name: 'Incidents or defects', val: 'N/A' }
+    ],
+    plan: '', planBullets: false, signoff: 'Thanks', signName: '', titleIcon: '☀️'
+  };
+  const TITLE_PRESETS = [
+    { icon: '☀️', title: 'SOLAR PV INSTALLATION — DAILY REPORT' },
+    { icon: '🔆', title: 'SOLAR PV PROJECT — DAILY PROGRESS REPORT' },
+    { icon: '🏗️', title: 'SITE DAILY PROGRESS REPORT' },
+    { icon: '⚡', title: 'TESTING & COMMISSIONING — DAILY REPORT' },
+    { icon: '🔧', title: 'O&M / MAINTENANCE — DAILY REPORT' },
+    { icon: '🛠️', title: 'RECTIFICATION WORKS — DAILY REPORT' }
+  ];
+  const PROG_PRESETS = [
+    { name: 'RSD', mode: 'qty', val: 0, total: 0, unit: 'pcs' },
+    { name: 'Microinverters installed', mode: 'qty', val: 0, total: 0, unit: 'pcs' },
+    { name: 'Combiner Box', mode: 'qty', val: 0, total: 0, unit: 'unit' },
+    { name: 'Revenue Meter', mode: 'pct', val: 0 },
+    { name: 'Weather Station', mode: 'pct', val: 0 },
+    { name: 'Earthing', mode: 'pct', val: 0 },
+    { name: 'Lightning Protection', mode: 'pct', val: 0 },
+    { name: 'Monitoring / Datalogger', mode: 'pct', val: 0 },
+    { name: 'Testing & Commissioning', mode: 'pct', val: 0 }
+  ];
+  const SIGN_PRESETS = ['Thanks', 'Thank you', 'Thank you 🙏', 'Terima kasih', 'TQ', 'Regards', 'Thanks & regards', 'Best regards'];
+  const NOTE_PRESETS = [
+    { title: 'Skylift Working Time', text: '' },
+    { title: 'Skylift Breakdown Report', text: '🔧 ' },
+    { title: 'Delay / Issue', text: '' },
+    { title: 'Material Delivery', text: '🚚 ' },
+    { title: 'Remarks', text: '' }
+  ];
+
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  let state = null, currentKey = null, prevReport = null, saveTimer = null;
+
+  /* ---------- storage ---------- */
+  function lsGet(k){ try{ const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function allKeys(){
+    const out = [];
+    try{ for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.indexOf(PREFIX) === 0 && k.indexOf('|') > 0) out.push(k); } }catch(e){}
+    return out;
+  }
+  const keyFor = (date, site) => PREFIX + date + '|' + (site || '').trim().toUpperCase();
+  const splitKey = (k) => { const b = k.slice(PREFIX.length); const i = b.indexOf('|'); return { date: b.slice(0, i), site: b.slice(i + 1) }; };
+
+  function todayStr(){
+    const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kuala_Lumpur', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    return p;
+  }
+
+  function latestBefore(date, site){
+    const s = (site || '').trim().toUpperCase();
+    let best = null;
+    allKeys().forEach(k => {
+      const { date: d, site: ks } = splitKey(k);
+      if(ks === s && d < date && (!best || d > best)) best = d;
+    });
+    return best ? lsGet(keyFor(best, site)) : null;
+  }
+
+  function normalise(s){
+    const d = clone(DEFAULTS);
+    const out = Object.assign(d, s || {});
+    ['weather','notes','progress','manpower','safety'].forEach(k => { if(!Array.isArray(out[k])) out[k] = clone(DEFAULTS[k]); });
+    out.progress = out.progress.map(p => ({ name: p.name || '', mode: p.mode === 'qty' ? 'qty' : 'pct', val: p.val ?? '', total: p.total ?? '', unit: p.unit ?? (p.mode === 'qty' ? 'pcs' : '') }));
+    return out;
+  }
+
+  function carryForward(prev, date){
+    const s = normalise(clone(prev));
+    s.date = date;
+    s.weather = [{ icon: (prev.weather && prev.weather[0] && prev.weather[0].icon) || '🌧️', text: '' }];
+    s.notes = (prev.notes || []).map(n => ({ title: n.title, text: /^\p{Extended_Pictographic}/u.test(n.text || '') ? (n.text.match(/^\S+\s?/) || [''])[0] : '' }));
+    s.plan = '';
+    return s;
+  }
+
+  function scheduleSave(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 300);
+  }
+  function saveNow(){
+    const k = keyFor(state.date, state.site);
+    if(currentKey && currentKey !== k) lsDel(currentKey);
+    currentKey = k;
+    state.savedAt = new Date().toISOString();
+    lsSet(k, state);
+    if(state.site) lsSet(PREFIX + 'lastSite', state.site.trim());
+    renderHistory(); renderSiteList();
+  }
+
+  /* ---------- load ---------- */
+  function showBanner(msg){
+    const b = $('banner');
+    b.textContent = msg || '';
+    b.classList.toggle('show', !!msg);
+  }
+
+  function load(date, site){
+    const k = keyFor(date, site);
+    const saved = lsGet(k);
+    prevReport = latestBefore(date, site);
+    if(saved){
+      state = normalise(saved); currentKey = k; showBanner('');
+    } else if(prevReport){
+      state = carryForward(prevReport, date); currentKey = null;
+      showBanner(`Started from your ${DPR.fmtDate(prevReport.date)} report. Update today's numbers.`);
+    } else {
+      state = normalise({ date, site }); currentKey = null; showBanner('');
+    }
+    state.date = date;
+    if(site !== undefined && !state.site) state.site = site;
+    renderAll();
+  }
+
+  /* ---------- render helpers ---------- */
+  function el(tag, attrs, children){
+    const e = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => {
+      if(k === 'class') e.className = v;
+      else if(k === 'text') e.textContent = v;
+      else if(k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v);
+    });
+    (children || []).forEach(c => c && e.appendChild(c));
+    return e;
+  }
+  function changed(){ renderPreview(); renderOverall(); renderPlanChips(); scheduleSave(); }
+  function moveUp(arr, i, rerender){ if(i <= 0) return; [arr[i-1], arr[i]] = [arr[i], arr[i-1]]; rerender(); changed(); }
+
+  function renderHeader(){
+    $('date').value = state.date;
+    syncDate();
+    $('site').value = state.site || '';
+    $('pm').value = state.pm || '';
+    $('pe').value = state.pe || '';
+    $('title').value = state.title || '';
+    $('plan').value = state.plan || '';
+    $('planBullets').checked = !!state.planBullets;
+    $('signoff').value = state.signoff || '';
+    $('signName').value = state.signName || '';
+    renderTitleIcon(); renderTitleChips(); renderSignChips();
+  }
+  function renderTitleIcon(){
+    const sel = $('titleIcon'); sel.innerHTML = '';
+    const icons = DPR.TITLE_ICONS.slice();
+    if(state.titleIcon && !icons.includes(state.titleIcon)) icons.unshift(state.titleIcon);
+    ['', ...icons].forEach(ic => { const o = el('option', { value: ic, text: ic || '—' }); if(ic === (state.titleIcon || '')) o.selected = true; sel.appendChild(o); });
+  }
+  function renderTitleChips(){
+    const box = $('titleChips'); box.innerHTML = '';
+    TITLE_PRESETS.forEach(t => box.appendChild(el('button', {
+      class: 'chip' + (state.title === t.title ? ' on' : ''), text: `${t.icon} ${t.title}`,
+      onclick: () => { state.title = t.title; state.titleIcon = t.icon; $('title').value = t.title; renderTitleIcon(); renderTitleChips(); changed(); }
+    })));
+  }
+  function renderSignChips(){
+    const box = $('signChips'); box.innerHTML = '';
+    SIGN_PRESETS.forEach(t => box.appendChild(el('button', {
+      class: 'chip' + (state.signoff === t ? ' on' : ''), text: t,
+      onclick: () => { state.signoff = t; $('signoff').value = t; renderSignChips(); changed(); }
+    })));
+  }
+  function renderProgChips(){
+    const box = $('progChips'); box.innerHTML = '';
+    const have = new Set(state.progress.map(p => (p.name || '').trim().toLowerCase()));
+    const left = PROG_PRESETS.filter(p => !have.has(p.name.toLowerCase()));
+    if(!left.length){ box.appendChild(el('span', { class: 'empty', text: 'All optional items added.' })); return; }
+    left.forEach(p => box.appendChild(el('button', { class: 'chip', text: '+ ' + p.name, onclick: () => {
+      state.progress.push(clone(p)); renderProgress(); changed();
+    } })));
+  }
+  function syncDate(){
+    $('dateDisplay').querySelector('span').textContent = state.date ? DPR.fmtDate(state.date) : 'Select date';
+  }
+
+  function renderWeather(){
+    const box = $('weatherRows'); box.innerHTML = '';
+    state.weather.forEach((w, i) => {
+      const sel = el('select', { class: 'emoji', 'aria-label': 'Weather icon', onchange: e => { w.icon = e.target.value; changed(); } });
+      const icons = DPR.WEATHER_ICONS.slice();
+      if(w.icon && !icons.includes(w.icon)) icons.unshift(w.icon);
+      ['', ...icons].forEach(ic => { const o = el('option', { value: ic, text: ic || '—' }); if(ic === w.icon) o.selected = true; sel.appendChild(o); });
+      const inp = el('input', { type: 'text', class: 'grow', placeholder: 'e.g. 3pm-6pm', oninput: e => { w.text = e.target.value; changed(); } });
+      inp.value = w.text || '';
+      const del = el('button', { class: 'icon-btn del', text: '✕', 'aria-label': 'Remove', onclick: () => { state.weather.splice(i, 1); renderWeather(); changed(); } });
+      box.appendChild(el('div', { class: 'row' }, [sel, inp, del]));
+    });
+  }
+
+  function renderNotes(){
+    const box = $('noteRows'); box.innerHTML = '';
+    state.notes.forEach((n, i) => {
+      const t = el('input', { type: 'text', class: 'grow', placeholder: 'Heading', oninput: e => { n.title = e.target.value; changed(); } });
+      t.value = n.title || '';
+      t.style.fontWeight = '800';
+      const del = el('button', { class: 'icon-btn del', text: '✕', 'aria-label': 'Remove note', onclick: () => { state.notes.splice(i, 1); renderNotes(); changed(); } });
+      const v = el('input', { type: 'text', placeholder: 'e.g. 2pm-3pm  (blank = hidden)', oninput: e => { n.text = e.target.value; changed(); } });
+      v.value = n.text || '';
+      box.appendChild(el('div', { class: 'prog' }, [el('div', { class: 'row' }, [t, del]), el('div', { style: 'margin-top:6px' }, [v])]));
+    });
+    const chips = $('noteChips'); chips.innerHTML = '';
+    NOTE_PRESETS.forEach(p => chips.appendChild(el('button', { class: 'chip', text: '+ ' + p.title, onclick: () => { state.notes.push(clone(p)); renderNotes(); changed(); } })));
+  }
+
+  function prevFor(name){
+    if(!prevReport || !prevReport.progress) return null;
+    return prevReport.progress.find(p => (p.name || '').trim().toLowerCase() === name.trim().toLowerCase()) || null;
+  }
+
+  function renderProgress(){
+    const box = $('progRows'); box.innerHTML = '';
+    $('prevNote').textContent = prevReport ? `vs ${DPR.fmtDate(prevReport.date)}` : '';
+    renderProgChips();
+    const pull = $('pullPrev');
+    pull.style.display = prevReport ? 'block' : 'none';
+    if(prevReport) pull.textContent = `↺ Pull figures from ${DPR.fmtDate(prevReport.date)} report`;
+    state.progress.forEach((p, i) => {
+      const bar = el('div', { class: 'bar' }, [el('i')]);
+      const meta = el('div', { class: 'prog-meta' }, [el('span'), el('span', { class: 'delta' })]);
+      const refresh = () => {
+        const pct = DPR.progPct(p);
+        bar.firstChild.style.width = pct + '%';
+        bar.classList.toggle('full', pct >= 100);
+        meta.firstChild.textContent = DPR.progValue(p) || 'no value yet';
+        const pv = prevFor(p.name || '');
+        let d = '';
+        if(pv && pv.mode === p.mode){
+          const diff = (+p.val || 0) - (+pv.val || 0);
+          if(diff > 0) d = `+${+diff.toFixed(2)}${p.mode === 'pct' ? '%' : ''} today`;
+        }
+        meta.lastChild.textContent = d;
+      };
+
+      const name = el('input', { type: 'text', class: 'name grow', placeholder: 'Item name', oninput: e => { p.name = e.target.value; refresh(); changed(); } });
+      name.value = p.name || '';
+      const up = el('button', { class: 'icon-btn', text: '↑', 'aria-label': 'Move up', onclick: () => moveUp(state.progress, i, renderProgress) });
+      const del = el('button', { class: 'icon-btn del', text: '✕', 'aria-label': 'Remove item', onclick: () => { state.progress.splice(i, 1); renderProgress(); changed(); } });
+
+      const seg = el('div', { class: 'seg' });
+      [['pct', '%'], ['qty', 'Qty']].forEach(([m, lbl]) => seg.appendChild(el('button', { class: p.mode === m ? 'on' : '', text: lbl, onclick: () => {
+        if(p.mode === m) return;
+        p.mode = m; if(m === 'qty' && !p.unit) p.unit = 'pcs';
+        renderProgress(); changed();
+      } })));
+
+      const val = el('input', { type: 'number', class: 'num', inputmode: 'decimal', min: '0', 'aria-label': 'Value', oninput: e => { p.val = e.target.value; refresh(); changed(); } });
+      val.value = p.val ?? '';
+      const mid = [seg, val];
+      if(p.mode === 'qty'){
+        const tot = el('input', { type: 'number', class: 'num', inputmode: 'numeric', min: '0', 'aria-label': 'Total', oninput: e => { p.total = e.target.value; refresh(); changed(); } });
+        tot.value = p.total ?? '';
+        const unit = el('input', { type: 'text', class: 'unit', placeholder: 'unit', 'aria-label': 'Unit', oninput: e => { p.unit = e.target.value; refresh(); changed(); } });
+        unit.value = p.unit || '';
+        mid.push(el('span', { class: 'slash', text: '/' }), tot, unit);
+      } else {
+        mid.push(el('span', { class: 'slash', text: '%' }));
+      }
+      mid.push(el('button', { class: 'done-btn', text: 'Done', onclick: () => {
+        if(p.mode === 'qty') p.val = p.total || p.val; else p.val = 100;
+        val.value = p.val; refresh(); changed();
+      } }));
+
+      box.appendChild(el('div', { class: 'prog' }, [
+        el('div', { class: 'prog-top' }, [name, up, del]),
+        el('div', { class: 'prog-mid' }, mid),
+        bar, meta
+      ]));
+      refresh();
+    });
+  }
+
+  function renderOverall(){
+    const items = state.progress.filter(p => p.name && p.name.trim());
+    const pct = items.length ? items.reduce((n, p) => n + DPR.progPct(p), 0) / items.length : 0;
+    $('overallBar').firstChild.style.width = pct + '%';
+    $('overallBar').classList.toggle('full', pct >= 100);
+    $('overallPct').textContent = Math.round(pct) + '%';
+  }
+
+  function renderManpower(){
+    const box = $('manRows'); box.innerHTML = '';
+    state.manpower.forEach((r, i) => {
+      const role = el('input', { type: 'text', class: 'grow', placeholder: 'Role', oninput: e => { r.role = e.target.value; changed(); } });
+      role.value = r.role || '';
+      const minus = el('button', { class: 'icon-btn', text: '−', 'aria-label': 'Minus one', onclick: () => { r.n = Math.max(0, (+r.n || 0) - 1); n.value = r.n; sum(); changed(); } });
+      const n = el('input', { type: 'number', class: 'num', inputmode: 'numeric', min: '0', 'aria-label': 'Headcount', oninput: e => { r.n = e.target.value; sum(); changed(); } });
+      n.value = r.n ?? 0; n.style.width = '64px';
+      const plus = el('button', { class: 'icon-btn', text: '+', 'aria-label': 'Plus one', onclick: () => { r.n = (+r.n || 0) + 1; n.value = r.n; sum(); changed(); } });
+      const del = el('button', { class: 'icon-btn del', text: '✕', 'aria-label': 'Remove role', onclick: () => { state.manpower.splice(i, 1); renderManpower(); changed(); } });
+      box.appendChild(el('div', { class: 'row' }, [role, minus, n, plus, del]));
+    });
+    sum();
+    function sum(){ $('crewSum').textContent = DPR.crewTotal(state); }
+  }
+
+  function renderSafety(){
+    const box = $('safeRows'); box.innerHTML = '';
+    state.safety.forEach((x, i) => {
+      const name = el('input', { type: 'text', class: 'grow', placeholder: 'Check', oninput: e => { x.name = e.target.value; changed(); } });
+      name.value = x.name || '';
+      const seg = el('div', { class: 'seg' });
+      const other = el('input', { type: 'text', placeholder: 'or type', 'aria-label': 'Custom value', oninput: e => { x.val = e.target.value; paint(); changed(); } });
+      other.style.width = '110px'; other.style.padding = '7px 10px';
+      const opts = [['✅', 'ok'], ['❌', 'no'], ['N/A', '']];
+      opts.forEach(([v, cls]) => seg.appendChild(el('button', { class: cls, text: v, onclick: () => { x.val = v; other.value = v; paint(); changed(); } })));
+      function paint(){ [...seg.children].forEach((b, j) => b.classList.toggle('on', x.val === opts[j][0])); }
+      other.value = x.val || '';
+      paint();
+      const del = el('button', { class: 'icon-btn del', text: '✕', 'aria-label': 'Remove check', onclick: () => { state.safety.splice(i, 1); renderSafety(); changed(); } });
+      box.appendChild(el('div', { class: 'prog' }, [el('div', { class: 'row' }, [name, del]), el('div', { class: 'safe-row', style: 'margin-top:6px' }, [seg, other])]));
+    });
+  }
+
+  function renderPlanChips(){
+    const box = $('planChips'); box.innerHTML = '';
+    const have = (state.plan || '').toLowerCase();
+    const todo = state.progress.filter(p => p.name && p.name.trim() && DPR.progPct(p) < 100);
+    if(!todo.length){ box.appendChild(el('span', { class: 'empty', text: 'Everything is at 100%.' })); return; }
+    todo.forEach(p => {
+      const label = p.name.replace(/\s+installed$/i, ' Installation').trim();
+      const on = have.includes(label.toLowerCase());
+      box.appendChild(el('button', { class: 'chip' + (on ? ' on' : ''), text: label, onclick: () => {
+        const lines = (state.plan || '').split('\n').map(t => t.trim()).filter(Boolean);
+        const idx = lines.findIndex(t => t.toLowerCase() === label.toLowerCase());
+        if(idx >= 0) lines.splice(idx, 1); else lines.push(label);
+        state.plan = lines.join('\n'); $('plan').value = state.plan; changed();
+      } }));
+    });
+  }
+
+  function renderPreview(){
+    const text = DPR.buildText(state);
+    const esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = esc.replace(/\*(.+?)\*/g, '<strong>$1</strong>');
+    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('bubble').innerHTML = html + `<div class="meta"><span>${time}</span><span class="ticks">✓✓</span></div>`;
+  }
+
+  function renderHistory(){
+    const box = $('history'); box.innerHTML = '';
+    const keys = allKeys().sort((a, b) => splitKey(b).date.localeCompare(splitKey(a).date)).slice(0, 30);
+    if(!keys.length){ box.appendChild(el('div', { class: 'empty', text: 'No saved reports yet. Reports save automatically as you type.' })); return; }
+    keys.forEach(k => {
+      const r = lsGet(k); if(!r) return;
+      const isCur = k === currentKey;
+      const label = `${DPR.fmtDate(r.date)} · ${r.site || 'No site'}${isCur ? '  (open)' : ''}`;
+      const open = el('button', { text: label, onclick: () => { load(r.date, r.site); window.scrollTo({ top: 0, behavior: 'smooth' }); } });
+      const del = el('button', { class: 'icon-btn del', text: '✕', 'aria-label': 'Delete report', onclick: () => {
+        if(!confirm(`Delete the report for ${label.replace('  (open)', '')}?`)) return;
+        lsDel(k);
+        if(isCur){ currentKey = null; load(state.date, state.site); } else renderHistory();
+      } });
+      box.appendChild(el('div', { class: 'hist-row' }, [open, del]));
+    });
+  }
+
+  function renderSiteList(){
+    const sites = new Set();
+    allKeys().forEach(k => { const r = lsGet(k); if(r && r.site) sites.add(r.site.trim()); });
+    $('siteList').innerHTML = '';
+    sites.forEach(s => $('siteList').appendChild(el('option', { value: s })));
+  }
+
+  function renderAll(){
+    renderHeader(); renderWeather(); renderNotes(); renderProgress(); renderOverall();
+    renderManpower(); renderSafety(); renderPlanChips(); renderPreview(); renderHistory(); renderSiteList();
+  }
+
+  /* ---------- header inputs ---------- */
+  $('date').addEventListener('change', e => {
+    if(!e.target.value) return;
+    if(currentKey) saveNow();
+    load(e.target.value, state.site);
+  });
+  let siteTimer = null;
+  $('site').addEventListener('input', e => {
+    state.site = e.target.value; renderPreview();
+    clearTimeout(siteTimer);
+    siteTimer = setTimeout(() => {
+      // If another saved report already exists for this site and date, open it instead of overwriting
+      const k = keyFor(state.date, state.site);
+      if(k !== currentKey && lsGet(k)){ if(currentKey) lsDel(currentKey); currentKey = null; load(state.date, state.site); return; }
+      prevReport = latestBefore(state.date, state.site);
+      renderProgress(); scheduleSave();
+    }, 500);
+  });
+  ['pm','pe','title','signoff','plan'].forEach(id => $(id).addEventListener('input', e => {
+    state[id] = e.target.value; changed();
+    if(id === 'title') renderTitleChips();
+    if(id === 'signoff') renderSignChips();
+  }));
+  $('titleIcon').addEventListener('change', e => { state.titleIcon = e.target.value; changed(); });
+  $('signName').addEventListener('change', e => { state.signName = e.target.value; changed(); });
+  $('planBullets').addEventListener('change', e => { state.planBullets = e.target.checked; changed(); });
+
+  $('addWeather').addEventListener('click', () => { state.weather.push({ icon: '🌧️', text: '' }); renderWeather(); changed(); });
+  $('addProg').addEventListener('click', () => { state.progress.push({ name: '', mode: 'pct', val: 0, total: '', unit: '' }); renderProgress(); changed(); const ins = $('progRows').querySelectorAll('input.name'); ins[ins.length - 1].focus(); });
+  $('addMan').addEventListener('click', () => { state.manpower.push({ role: '', n: 1 }); renderManpower(); changed(); });
+  $('addSafe').addEventListener('click', () => { state.safety.push({ name: '', val: 'N/A' }); renderSafety(); changed(); });
+
+  $('pullPrev').addEventListener('click', () => {
+    if(!prevReport) return;
+    if(!confirm(`Replace progress, manpower, safety and names with the ${DPR.fmtDate(prevReport.date)} figures?`)) return;
+    const c = carryForward(prevReport, state.date);
+    ['pm','pe','title','titleIcon','progress','manpower','safety','signoff','signName'].forEach(k => state[k] = c[k]);
+    if(!state.notes.some(n => n.text && n.text.trim())) state.notes = c.notes;
+    renderAll(); scheduleSave();
+  });
+
+  $('resetBtn').addEventListener('click', () => {
+    if(!confirm('Reset this report? It goes back to the previous day\'s figures (or the blank template).')) return;
+    if(currentKey) lsDel(currentKey);
+    currentKey = null;
+    load(state.date, state.site);
+  });
+
+  /* ---------- copy / share ---------- */
+  function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 1600); }
+  async function copy(){
+    const text = DPR.buildText(state);
+    let ok = false;
+    try{ await navigator.clipboard.writeText(text); ok = true; }
+    catch(e){
+      try{
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta);
+      }catch(e2){}
+    }
+    saveNow();
+    toast(ok ? 'Report copied' : 'Copy failed, select the preview text');
+  }
+  function openWa(){
+    saveNow();
+    window.open('https://wa.me/?text=' + encodeURIComponent(DPR.buildText(state)), '_blank');
+  }
+  $('copyBtn').addEventListener('click', copy); $('copyBtn2').addEventListener('click', copy);
+  $('waBtn').addEventListener('click', openWa); $('waBtn2').addEventListener('click', openWa);
+
+  /* ---------- import ---------- */
+  const modal = $('importModal');
+  $('importBtn').addEventListener('click', () => { $('importText').value = ''; modal.classList.add('show'); setTimeout(() => $('importText').focus(), 50); });
+  $('importCancel').addEventListener('click', () => modal.classList.remove('show'));
+  modal.addEventListener('click', e => { if(e.target === modal) modal.classList.remove('show'); });
+  $('importGo').addEventListener('click', () => {
+    const p = DPR.parseReport($('importText').value);
+    if(!p.date && !p.progress.length){ alert('Could not find a date or progress list in that text.'); return; }
+    const date = p.date || state.date;
+    const site = p.site || state.site || '';
+    const existing = lsGet(keyFor(date, site));
+    if(existing && !confirm(`A report for ${DPR.fmtDate(date)} at ${site} is already saved. Replace it?`)) return;
+    const next = normalise({});
+    next.date = date; next.site = site;
+    ['title','titleIcon','pm','pe','signoff'].forEach(k => { if(p[k] !== undefined) next[k] = p[k]; });
+    next.signName = state.signName || '';
+    if(p.pm === undefined) next.pm = '';
+    next.weather = p.weather.length ? p.weather : [{ icon: '🌧️', text: '' }];
+    next.notes = p.notes;
+    if(p.progress.length) next.progress = p.progress;
+    if(p.manpower.length) next.manpower = p.manpower;
+    if(p.safety.length) next.safety = p.safety;
+    next.plan = p.plan; next.planBullets = p.planBullets;
+    state = next; currentKey = keyFor(date, site);
+    prevReport = latestBefore(date, site);
+    lsSet(currentKey, state);
+    modal.classList.remove('show');
+    const crewNote = (p.crewStated !== null && p.crewStated !== DPR.crewTotal(state)) ? ` Note: the message said crew ${p.crewStated}, roles add up to ${DPR.crewTotal(state)}.` : '';
+    showBanner(`Imported the ${DPR.fmtDate(date)} report.${crewNote}`);
+    renderAll();
+  });
+
+  /* ---------- init ---------- */
+  const lastSite = lsGet(PREFIX + 'lastSite') || '';
+  load(todayStr(), lastSite);
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => { navigator.serviceWorker.register('service-worker.js').catch(() => {}); });
+  }
+})();
+</script>
+</body>
+</html>

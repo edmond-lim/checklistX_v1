@@ -15,6 +15,7 @@ Trading
 
 Work / Avera Energy
   task-checklist.html         Task Report → WhatsApp
+  site-daily-report.html      Site Daily Report → WhatsApp (progress, manpower, safety, plan)
   site-survey.html            Avera Energy site survey (print-friendly)
   msb-roof-markup.html        MSB & roof markup on a satellite screenshot
   solar-atap-toolkit.html     Solar ATAP calculator, ATAP vs NEM NOVA, timeline

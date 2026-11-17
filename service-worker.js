@@ -1,5 +1,5 @@
 // Bump CACHE_NAME whenever you edit any page — that's what forces phones to pick up changes.
-const CACHE_NAME = 'checklists-v18';
+const CACHE_NAME = 'checklists-v19';
 
 const ASSETS = [
   './',
@@ -12,6 +12,7 @@ const ASSETS = [
   './gemspot-checklist.html',
   // Work / Avera Energy
   './task-checklist.html',
+  './site-daily-report.html',
   './site-survey.html',
   './msb-roof-markup.html',
   './solar-atap-toolkit.html',
