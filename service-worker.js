@@ -1,5 +1,5 @@
 // Bump CACHE_NAME whenever you edit any page — that's what forces phones to pick up changes.
-const CACHE_NAME = 'checklists-v19';
+const CACHE_NAME = 'checklists-v20';
 
 const ASSETS = [
   './',
@@ -18,6 +18,8 @@ const ASSETS = [
   './solar-atap-toolkit.html',
   './avera_solar_calc_suite.html',
   './avera-project-tools.html',
+  // Personal
+  './month-1-checkin.html',
   // Shared
   './manifest.json',
   './icon192.png',

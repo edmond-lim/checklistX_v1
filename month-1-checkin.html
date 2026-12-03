@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>每日打卡 Month 1</title>
+<meta name="theme-color" content="#F5F5F7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon192.png">
+<link rel="icon" href="icon192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="每日打卡">
+<style>
+/* VOICE: calm personal practice tool, Apple system app feel (Edmond's tool family)
+   IDEA: a Reminders/Fitness style daily checklist with rings and timers
+   PICTURE: today's three practices are the page, top of screen
+   COLOUR and TYPE: Apple system grays, system blue accent, system font
+   LAYOUT: single 760px column, cards, tracker grid below */
+:root{--font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang TC","Noto Sans CJK TC","Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;--bg:#F5F5F7;--surface:#FFFFFF;--surface-2:#F2F2F4;--border:#E5E5EA;--text:#1D1D1F;--text-muted:#6E6E73;--accent:#0071E3;--accent-strong:#0059B3;--accent-soft:#E8F1FC;--win:#248A3D;--win-soft:#E3F7E9;--warn:#C46200;--warn-soft:#FFF1DC;--shadow:0 1px 2px rgba(0,0,0,.04),0 10px 28px rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1C1C1E;--surface-2:#2C2C2E;--border:#38383A;--text:#F5F5F7;--text-muted:#98989D;--accent:#0A84FF;--accent-strong:#409CFF;--accent-soft:rgba(10,132,255,.16);--win:#30D158;--win-soft:rgba(48,209,88,.16);--warn:#FF9F0A;--warn-soft:rgba(255,159,10,.16);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{--bg:#000;--surface:#1C1C1E;--surface-2:#2C2C2E;--border:#38383A;--text:#F5F5F7;--text-muted:#98989D;--accent:#0A84FF;--accent-strong:#409CFF;--accent-soft:rgba(10,132,255,.16);--win:#30D158;--win-soft:rgba(48,209,88,.16);--warn:#FF9F0A;--warn-soft:rgba(255,159,10,.16);--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.4)}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font-sans);margin:0;line-height:1.55;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:48px 24px 96px}
+header.page-head{margin-bottom:28px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--accent);margin:0 0 8px}
+h1{font-size:34px;font-weight:700;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.lede{font-size:17px;color:var(--text-muted);margin:0;max-width:62ch}
+section{margin-bottom:36px}
+h2{font-size:21px;font-weight:650;margin:0 0 4px}
+.section-sub{font-size:14px;color:var(--text-muted);margin:0 0 16px}
+.card{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);padding:22px 24px}
+.callout{background:var(--accent-soft);border-radius:14px;padding:16px 18px;font-size:14.5px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pill{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:980px;padding:8px 16px;font-size:14px;font-weight:600;min-height:40px}
+.pill.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill.soft{background:var(--accent-soft);border-color:transparent;color:var(--accent-strong)}
+.pill:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.toolnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.toolnav a{font-size:12.5px;font-weight:600;color:var(--text-muted);text-decoration:none;border:1px solid var(--border);background:var(--surface);border-radius:980px;padding:6px 13px;transition:border-color .15s ease,color .15s ease}
+.toolnav a:hover{border-color:var(--accent);color:var(--accent)}
+.toolnav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolnav a.current{color:var(--accent-strong);border-color:var(--accent);background:var(--accent-soft)}
+@media (max-width:640px){.wrap{padding:calc(28px + env(safe-area-inset-top)) 16px calc(72px + env(safe-area-inset-bottom))}h1{font-size:28px}.card{padding:18px 16px}.stats{gap:8px}.stat b{font-size:21px}}
+</style>
+<style id="mobile-patch">
+  /* Mobile pass (Oct 2026): bigger thumb targets, one-row nav, no font inflation */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  @media (max-width:640px){
+    .toolnav,.site-nav-inner{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+    .toolnav::-webkit-scrollbar,.site-nav-inner::-webkit-scrollbar{display:none;}
+    .toolnav a,.site-nav a{flex:none;}
+  }
+  @media (pointer:coarse){
+    .toolnav a,.site-nav a{min-height:40px;display:inline-flex;align-items:center;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="toolnav">
+  <a href="index.html">← All tools</a>
+  <a href="month-1-checkin.html" class="current" aria-current="page">每日打卡</a>
+</nav>
+
+<header class="page-head">
+  <p class="eyebrow">Month 1 · 第一單元：健康</p>
+  <h1>每日打卡</h1>
+  <p class="lede">每天三件事，做完一項就打勾。資料只存在這個瀏覽器裡。</p>
+</header>
+
+<style>
+.daybar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.daybar .nav{width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:18px}
+.daybar .label{flex:1;text-align:center}
+.daybar .date{font-size:19px;font-weight:650}
+.daybar .sub{font-size:13px;color:var(--text-muted)}
+.prog{display:flex;gap:6px;margin:4px 0 18px}
+.prog span{flex:1;height:8px;border-radius:980px;background:var(--surface-2);transition:background .25s}
+.prog span.on{background:var(--win)}
+.task{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid var(--border)}
+.task:first-of-type{border-top:0;padding-top:4px}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.chk svg{width:22px;height:22px;opacity:0}
+.task.done .chk{background:var(--win);border-color:var(--win)}
+.task.done .chk svg{opacity:1}
+.task h3{margin:2px 0 2px;font-size:17px;font-weight:650}
+.task.done h3{color:var(--text-muted)}
+.meta{font-size:13.5px;color:var(--text-muted);margin:0 0 10px}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.big{font-family:var(--font-mono);font-size:28px;font-weight:600;font-variant-numeric:tabular-nums;min-width:4.2ch;margin-right:6px}
+.big small{font-size:14px;color:var(--text-muted);font-family:var(--font-sans);font-weight:500}
+.bar{height:6px;border-radius:980px;background:var(--surface-2);margin:10px 0 0;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.mantra{background:var(--warn-soft);border-radius:14px;padding:10px 14px;font-size:15.5px;font-weight:600;text-align:center;letter-spacing:.06em;margin:10px 0 0}
+.tip{font-size:13px;color:var(--text-muted);margin:8px 0 0}
+</style>
+<section>
+  <div class="card">
+    <div class="daybar">
+      <button class="nav" id="prev" aria-label="前一天">‹</button>
+      <div class="label"><div class="date" id="dateLbl"></div><div class="sub" id="dayLbl"></div></div>
+      <button class="nav" id="next" aria-label="後一天">›</button>
+    </div>
+    <div class="prog" id="prog"><span></span><span></span><span></span></div>
+
+    <div class="task" id="t0">
+      <button class="chk" data-i="0" aria-label="縮非常肌 完成"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <div>
+        <h3>縮非常肌（會陰）</h3>
+        <p class="meta">每天至少 1000 下，每做完 100 下按一次，共 10 次</p>
+        <div class="ctrl">
+          <span class="big" id="rounds">0<small> / 1000 下</small></span>
+          <button class="pill primary" id="rPlus">＋100 下</button>
+          <button class="pill" id="rMinus" aria-label="減 100 下">−100</button>
+        </div>
+        <div class="bar"><i id="rBar"></i></div>
+        <p class="tip">第一週先收縮肛門，非常肌有力後改成只收縮非常肌。</p>
+      </div>
+    </div>
+
+    <div class="task" id="t1">
+      <button class="chk" data-i="1" aria-label="靜心 完成"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <div>
+        <h3>靜心</h3>
+        <p class="meta">10 分鐘，先呼再吸，鼻子呼、鼻子吸</p>
+        <div class="ctrl">
+          <span class="big" id="tm1">10:00</span>
+          <button class="pill primary" data-t="1">開始</button>
+          <button class="pill" data-r="1">重設</button>
+        </div>
+        <div class="bar"><i id="tb1"></i></div>
+        <p class="tip">雜念出現時默念：讓他來，讓他去。時間到會有一聲輕柔提示。</p>
+      </div>
+    </div>
+
+    <div class="task" id="t2">
+      <button class="chk" data-i="2" aria-label="零極限 完成"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <div>
+        <h3>零極限四句話・第一關</h3>
+        <p class="meta">約 20 分鐘・身體的意識次元升級</p>
+        <div class="ctrl">
+          <span class="big" id="tm2">20:00</span>
+          <button class="pill primary" data-t="2">開始</button>
+          <button class="pill" data-r="2">重設</button>
+        </div>
+        <div class="bar"><i id="tb2"></i></div>
+        <div class="mantra">對不起・請原諒我・謝謝你・我愛你</div>
+        <p class="tip">開場先對心中小孩說：「寶貝！我要跟身體所有的細胞和解。」</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+textarea{width:100%;min-height:84px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2);color:var(--text);font:16px/1.5 var(--font-sans);padding:12px 14px;resize:vertical}
+pre.msg{white-space:pre-wrap;background:var(--surface-2);border-radius:14px;padding:14px 16px;font:15px/1.6 var(--font-sans);margin:14px 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ok{font-size:13.5px;color:var(--win);font-weight:600}
+.chips{margin:12px 0 4px}
+.chips h4{font-size:13px;font-weight:600;color:var(--text-muted);margin:10px 0 6px}
+.chips .wrapc{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:980px;padding:7px 13px;font-size:14px;min-height:36px;text-align:left}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.used{background:var(--accent-soft);border-color:transparent;color:var(--accent-strong)}
+</style>
+<section>
+  <h2>心得與 WhatsApp 打卡</h2>
+  <p class="section-sub">自己寫，或點下面的例句加進去（可以點多句），再按複製貼到群組。</p>
+  <div class="card">
+    <textarea id="note" placeholder="例如：先呼再吸，雜念少了，身體比較放鬆。"></textarea>
+    <div class="chips" id="chips"></div>
+    <div class="row" style="margin-top:6px"><button class="pill" id="clearNote">清除心得</button></div>
+    <pre class="msg" id="msg"></pre>
+    <div class="row"><button class="pill primary" id="copy">複製打卡訊息</button><span class="ok" id="copied" hidden>已複製</span></div>
+  </div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--surface-2);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--text-muted)}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.cell{border:1px solid var(--border);background:var(--surface);border-radius:14px;padding:8px 4px 10px;text-align:center;color:var(--text);min-height:64px}
+.cell .n{font-size:12px;color:var(--text-muted)}
+.cell .d{font-size:13px;font-weight:600}
+.cell .dots{display:flex;justify-content:center;gap:4px;margin-top:5px}
+.cell .dots i{width:7px;height:7px;border-radius:50%;background:var(--surface-2);border:1px solid var(--border)}
+.cell .dots i.on{background:var(--win);border-color:var(--win)}
+.cell.full{background:var(--win-soft);border-color:transparent}
+.cell.cur{outline:2px solid var(--accent);outline-offset:1px}
+.cell.future{opacity:.5}
+.start{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--text-muted)}
+.start input{font:16px var(--font-sans);border:1px solid var(--border);border-radius:10px;padding:6px 10px;background:var(--surface);color:var(--text)}
+@media (max-width:640px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style>
+<section>
+  <h2>30 天打卡表</h2>
+  <p class="section-sub">每格三個點代表三項修煉，點一下可以跳到那一天。</p>
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><b id="sFull">0</b><span>全部完成的天數</span></div>
+      <div class="stat"><b id="sStreak">0</b><span>連續打卡天數</span></div>
+      <div class="stat"><b id="sDay">1</b><span>今天是第幾天</span></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="start"><label for="startDate">開始日期</label><input type="date" id="startDate"></div>
+  </div>
+</section>
+
+<section>
+  <h2>每天提醒自己</h2>
+  <div class="card"><div class="callout">今天的你比昨天<strong>更年輕</strong>，比昨天<strong>更精神</strong>，比昨天<strong>更幸福</strong>。</div></div>
+</section>
+
+<footer style="margin-top:40px;font-size:13px;color:var(--text-muted)">Month 1 身心靈修煉手冊・打卡工具。換手機或清除瀏覽器資料後，紀錄不會跟著過去。</footer>
+</div>
+
+<script>
+{
+const KEY='m1-checkin-v2';
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const diff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const WD=['日','一','二','三','四','五','六'];
+let S={start:iso(new Date()),days:{}};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));else{const old=localStorage.getItem('m1-checkin-v1');if(old){S=Object.assign(S,JSON.parse(old));for(const k in S.days){S.days[k].r=Math.floor((S.days[k].r||0)/5)}}}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=iso(new Date());
+let cur=today;
+const day=k=>S.days[k]||(S.days[k]={c:[0,0,0],r:0,note:''});
+const $=id=>document.getElementById(id);
+
+/* timers */
+const DUR={1:600,2:1200};
+const T={1:{left:600,run:false,end:0},2:{left:1200,run:false,end:0}};
+let actx=null;
+function chime(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=528;g.gain.setValueAtTime(0,actx.currentTime);g.gain.linearRampToValueAtTime(.08,actx.currentTime+.4);g.gain.linearRampToValueAtTime(0,actx.currentTime+2.6);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+2.7)}catch(e){}try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function fmt(s){s=Math.max(0,Math.ceil(s));return pad(Math.floor(s/60))+':'+pad(s%60)}
+function drawTimer(i){const t=T[i];$('tm'+i).textContent=fmt(t.left);$('tb'+i).style.width=(100*(1-t.left/DUR[i]))+'%';const b=document.querySelector('[data-t="'+i+'"]');b.textContent=t.run?'暫停':(t.left<DUR[i]&&t.left>0?'繼續':'開始')}
+function tick(){for(const i of [1,2]){const t=T[i];if(!t.run)continue;t.left=(t.end-Date.now())/1000;if(t.left<=0){t.left=0;t.run=false;chime();const d=day(cur);d.c[i]=1;save();render()}drawTimer(i)}}
+setInterval(tick,250);
+document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{const i=b.dataset.t,t=T[i];try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}if(t.run){t.run=false;t.left=(t.end-Date.now())/1000}else{if(t.left<=0)t.left=DUR[i];t.run=true;t.end=Date.now()+t.left*1000}drawTimer(i)}));
+document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>{const i=b.dataset.r;T[i]={left:DUR[i],run:false,end:0};drawTimer(i)}));
+
+/* checks and rounds */
+document.querySelectorAll('.chk').forEach(b=>b.addEventListener('click',()=>{const d=day(cur),i=+b.dataset.i;d.c[i]=d.c[i]?0:1;if(i===0&&d.c[0]&&d.r<10)d.r=10;save();render()}));
+$('rPlus').addEventListener('click',()=>{const d=day(cur);d.r=Math.min(10,d.r+1);if(d.r>=10)d.c[0]=1;save();render()});
+$('rMinus').addEventListener('click',()=>{const d=day(cur);d.r=Math.max(0,d.r-1);if(d.r<10)d.c[0]=0;save();render()});
+$('note').addEventListener('input',e=>{day(cur).note=e.target.value;save();renderMsg()});
+const EX=[
+ ['身・縮非常肌',['今天可以分清楚收肛門和收非常肌了','會陰有點酸，代表有在用力','坐著工作時順便做完 1000 下','收縮時感覺到兩邊都有用到','分段做，比一次做完輕鬆']],
+ ['心・靜心',['先呼再吸，心比較快靜下來','雜念很多，默念「讓他來，讓他去」有幫助','今天不小心睡著了，就讓他睡','10 分鐘比想像中快過去','呼氣拉長後，肩膀放鬆了']],
+ ['靈・零極限',['念到後面身體自己有反應，當個觀察者就好','小我一直插話，繼續念四句話','念完覺得心裡比較輕鬆','對心中小孩說「寶貝」時有點感動','念的時候想起一個人，在心裡跟他說對不起']],
+ ['整體',['精神比昨天好','睡得比較好','今天比較忙，晚上才補完','今天狀態一般，但還是完成了','今天沒有特別感覺，繼續堅持']]
+];
+$('chips').innerHTML=EX.map(([h,a])=>'<h4>'+h+'</h4><div class="wrapc">'+a.map(t=>'<button class="chip" type="button">'+t+'</button>').join('')+'</div>').join('');
+function markChips(){const n=day(cur).note;$('chips').querySelectorAll('.chip').forEach(c=>c.classList.toggle('used',n.includes(c.textContent)))}
+$('chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const d=day(cur),t=c.textContent;if(d.note.includes(t)){d.note=d.note.split('；').filter(x=>x.trim()!==t).join('；')}else{d.note=d.note.trim()?d.note.trim().replace(/[；。]$/,'')+'；'+t:t}$('note').value=d.note;save();renderMsg();markChips()});
+$('note').addEventListener('input',markChips);
+$('clearNote').addEventListener('click',()=>{day(cur).note='';$('note').value='';save();renderMsg();markChips()});
+$('prev').addEventListener('click',()=>{cur=addDays(cur,-1);render()});
+$('next').addEventListener('click',()=>{if(cur<today){cur=addDays(cur,1);render()}});
+$('startDate').addEventListener('change',e=>{if(e.target.value){S.start=e.target.value;save();render()}});
+
+function msgText(){const d=day(cur),dt=parse(cur);const m=['縮非常肌 1000下','靜心 10分鐘','零極限四句話 20分鐘（第一關）'];let s='📅 '+dt.getDate()+'/'+(dt.getMonth()+1)+' 打卡\n';m.forEach((t,i)=>{s+=(i+1)+') '+t+' '+(d.c[i]?'✅':'⏳')+'\n'});if(d.note.trim())s+='\n💭 心得：'+d.note.trim()+'\n';s+='\n今天的我比昨天更年輕、更精神、更幸福 🙏';return s}
+function renderMsg(){$('msg').textContent=msgText()}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msgText());$('copied').hidden=false;setTimeout(()=>$('copied').hidden=true,1800)}catch(e){const r=document.createRange();r.selectNodeContents($('msg'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('copied').textContent='已選取，請長按複製';$('copied').hidden=false}});
+
+function streak(){let n=0,k=today;if(!(S.days[k]&&S.days[k].c.every(Boolean)))k=addDays(k,-1);while(S.days[k]&&S.days[k].c.every(Boolean)){n++;k=addDays(k,-1)}return n}
+function render(){
+  const d=day(cur),dt=parse(cur),n=diff(S.start,cur)+1;
+  $('dateLbl').textContent=(dt.getMonth()+1)+' 月 '+dt.getDate()+' 日・星期'+WD[dt.getDay()]+(cur===today?'（今天）':'');
+  $('dayLbl').textContent=(n>=1&&n<=30)?'第 '+n+' 天 / 30':(n<1?'開始日期之前':'30 天之後');
+  $('next').disabled=cur>=today;
+  [...$('prog').children].forEach((s,i)=>s.classList.toggle('on',!!d.c[i]));
+  [0,1,2].forEach(i=>$('t'+i).classList.toggle('done',!!d.c[i]));
+  $('rounds').firstChild.textContent=d.r*100;$('rBar').style.width=(d.r*10)+'%';
+  $('rMinus').disabled=d.r===0;$('rPlus').disabled=d.r>=10;
+  if($('note').value!==d.note)$('note').value=d.note;
+  renderMsg();markChips();
+  $('startDate').value=S.start;
+  let g='',full=0;
+  for(let i=0;i<30;i++){const k=addDays(S.start,i),x=S.days[k],c=x?x.c:[0,0,0],all=c.every(Boolean);if(all)full++;const dd=parse(k);
+    g+='<button class="cell'+(all?' full':'')+(k===cur?' cur':'')+(k>today?' future':'')+'" data-k="'+k+'"'+(k>today?' disabled':'')+'><div class="n">第 '+(i+1)+' 天</div><div class="d">'+(dd.getMonth()+1)+'/'+dd.getDate()+'</div><div class="dots">'+c.map(v=>'<i class="'+(v?'on':'')+'"></i>').join('')+'</div></button>'}
+  $('grid').innerHTML=g;
+  $('grid').querySelectorAll('.cell').forEach(b=>b.addEventListener('click',()=>{cur=b.dataset.k;render();window.scrollTo({top:0,behavior:'smooth'})}));
+  $('sFull').textContent=full;$('sStreak').textContent=streak();
+  const tn=diff(S.start,today)+1;$('sDay').textContent=tn<1?'未開始':(tn>30?'已完成':tn);
+}
+drawTimer(1);drawTimer(2);render();
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('service-worker.js').catch(()=>{})})}
+</script>
+</body>
+</html>

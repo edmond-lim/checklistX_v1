@@ -1,6 +1,6 @@
 # Checklists
 
-Static site: 12 pages (a hub plus 11 tools) sharing one manifest and one service worker.
+Static site: 13 pages (a hub plus 12 tools) sharing one manifest and one service worker.
 Upload the whole folder as-is to any static host.
 
 ```
@@ -22,6 +22,9 @@ Work / Avera Energy
   avera_solar_calc_suite.html Solar PV Calculator Suite
   avera-project-tools.html    Folder sync checker, folder generator, file renamer
 
+Personal
+  month-1-checkin.html        每日打卡 Month 1: three daily practices, timers, 30-day grid → WhatsApp
+
 Shared
   manifest.json               install config (name, icons, shortcuts)
   service-worker.js           offline cache
@@ -37,11 +40,11 @@ level means the site works from any depth (a repo root, a subfolder, or opened s
 from disk) and every tool shares one origin, so the hub can read the checklists'
 saved progress. Putting tools into subfolders would break every nav link.
 
-The hub groups tools into two sections: Trading and Avera Energy.
+The hub groups tools into three sections: Trading, Avera Energy and Personal.
 
 ## Hosting on GitHub Pages
 
-1. Create a repo and upload all 17 files at the **top level** (not inside a folder).
+1. Create a repo and upload all 18 files at the **top level** (not inside a folder).
 2. Settings → Pages → Source: `Deploy from a branch`, branch `main`, folder `/ (root)`.
 3. Wait a minute, then open `https://<username>.github.io/<repo>/`.
 4. On your phone: open that link → Share/menu → **Add to Home Screen**.
@@ -56,7 +59,7 @@ The service worker serves the cached copy first, so phones can keep showing the 
 Open `service-worker.js` and bump the version:
 
 ```js
-const CACHE_NAME = 'checklists-v18';  // → 'checklists-v19'
+const CACHE_NAME = 'checklists-v20';  // → 'checklists-v21'
 ```
 
 Old caches are deleted automatically on the next visit. If you add a new top-level page,
@@ -90,6 +93,8 @@ On a phone, the File Renamer's "Choose files" option works and downloads a ZIP.
 - `manifest.json` → `shortcuts` are the long-press menu on an installed app icon. Most
   platforms only show the first four, so Trade Entry Desk, Trading Operations, MMS and
   GemSpot are the ones that'll actually appear; reorder the list to surface others.
+- `month-1-checkin.html` saves under the `m1-checkin-v2` key; the hub card reads today's three
+  ticks from it. The 30-day window starts from the 開始日期 field at the bottom of the page.
 - `site-survey.html` deliberately saves nothing: each survey starts blank, and you
   print or screenshot the result before leaving the page.
 - The hub's progress rings use fixed item totals (26 trading, 30 MMS, 12 GemSpot).

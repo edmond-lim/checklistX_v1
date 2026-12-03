@@ -45,6 +45,8 @@
     --slate-soft: #EAEAFC;
     --orchid-soft: #F5E8FC;
     --coral-soft: #FFE3EA;
+    --teal: #0E7C8F;
+    --teal-soft: #DDF3F6;
 
     /* Avera Energy brand tokens (navy / signal orange) */
     --avera-navy: #103F5F;
@@ -82,6 +84,8 @@
       --slate-soft: rgba(94,92,230,0.16);
       --orchid-soft: rgba(191,90,242,0.16);
       --coral-soft: rgba(255,55,95,0.16);
+      --teal: #40C8E0;
+      --teal-soft: rgba(64,200,224,0.16);
       --avera-navy: #5B9BD1;
       --avera-navy-soft: rgba(91,155,209,0.16);
       --avera-orange: #FF7A4D;
@@ -116,6 +120,8 @@
     --slate-soft: rgba(94,92,230,0.16);
     --orchid-soft: rgba(191,90,242,0.16);
     --coral-soft: rgba(255,55,95,0.16);
+    --teal: #40C8E0;
+    --teal-soft: rgba(64,200,224,0.16);
     --avera-navy: #5B9BD1;
     --avera-navy-soft: rgba(91,155,209,0.16);
     --avera-orange: #FF7A4D;
@@ -493,6 +499,22 @@
     <span class="arrow">›</span>
   </a>
 
+  <div class="label">🧘 Personal</div>
+
+  <a class="card" href="month-1-checkin.html"
+     style="--tint:var(--teal); --tint-soft:var(--teal-soft)">
+    <span class="ring" id="ringM1"><span class="face">🪷</span></span>
+    <span class="body">
+      <span class="row1">
+        <span class="name">每日打卡 Month 1</span>
+        <span class="pill">30 天</span>
+      </span>
+      <span class="desc">縮非常肌 · 靜心 10 分鐘 · 零極限四句話，打卡後複製到 WhatsApp。</span>
+      <span class="stat" id="statM1">✨ 今天還沒打卡</span>
+    </span>
+    <span class="arrow">›</span>
+  </a>
+
   <div class="note">
     🔒 Everything lives <b>on this device only</b> — clearing browser data clears your checklists.
     Add this page to your home screen to open it like a real app, offline too 💫
@@ -609,6 +631,21 @@
         ? `🏗️ ${dprReports.length} site reports today`
         : `🏗️ ${r.site || 'Site'} · ${pct}% overall`;
     }
+
+    // Month 1 check-in — today's three practices (device date, matches the check-in page)
+    const m1 = read('m1-checkin-v2');
+    const m1Day = m1 && m1.days ? m1.days[local()] : null;
+    const m1Done = m1Day && Array.isArray(m1Day.c) ? m1Day.c.filter(Boolean).length : 0;
+    let m1N = 0;
+    if(m1 && m1.start){
+      const [y,m,d] = m1.start.split('-').map(Number);
+      const t = new Date(); t.setHours(0,0,0,0);
+      m1N = Math.round((t - new Date(y, m-1, d)) / 864e5) + 1;
+    }
+    const m1Tag = (m1N >= 1 && m1N <= 30) ? `第 ${m1N} 天 · ` : (m1N > 30 ? '30 天已完成 · ' : '');
+    $('ringM1').style.setProperty('--p', Math.round(m1Done / 3 * 100));
+    $('statM1').textContent = m1Done >= 3 ? `🎉 ${m1Tag}今天三項都完成`
+      : m1Done ? `${m1Tag}${m1Done}/3 完成` : `✨ ${m1Tag}今天還沒打卡`;
 
     // Task report — today's tasks (device date, matches the task page)
     const rep = read('report:'+local());

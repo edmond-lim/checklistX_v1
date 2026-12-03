@@ -1,7 +1,7 @@
 {
   "name": "Edmond's Checklists",
   "short_name": "Checklists",
-  "description": "Trade entry desk, trading operations, MMS strategy, GemSpot gate, task report, site daily report, site survey, Solar ATAP toolkit, solar PV calculator suite and Avera project tools, MSB & roof markup.",
+  "description": "Trade entry desk, trading operations, MMS strategy, GemSpot gate, task report, site daily report, site survey, Solar ATAP toolkit, solar PV calculator suite and Avera project tools, MSB & roof markup, Month 1 daily check-in.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -147,6 +147,18 @@
       "name": "Project Tools",
       "short_name": "Proj Tools",
       "url": "./avera-project-tools.html",
+      "icons": [
+        {
+          "src": "icon192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Month 1 Check-in 每日打卡",
+      "short_name": "每日打卡",
+      "url": "./month-1-checkin.html",
       "icons": [
         {
           "src": "icon192.png",
